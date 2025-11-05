@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Word Lives — Inicio</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <div class="top">
+    <div class="logo"><div class="brand">WL</div><div class="small">Word Lives</div></div>
+    <div class="controls">
+      <button id="openAdmin" class="btn">Panel Admin</button>
+      <button id="openOwner" class="btn">Panel Dueño</button>
+    </div>
+  </div>
+
+  <main class="container">
+    <h2>Mods disponibles</h2>
+    <p class="small">Pulsa "Ver más" para ver la descripción completa.</p>
+    <div id="mods" class="mods"></div>
+  </main>
+
+  <div id="toast" class="toast">Mensaje</div>
+  <div id="adminOverlay" class="overlay">
+    <div class="panel">
+      <h3>Login Admin</h3>
+      <input id="adminEmail" class="input" type="email" placeholder="Correo" value="admin@wordlives.test" />
+      <input id="adminPass" class="input" type="password" placeholder="Contraseña" value="AdminPass123!" />
+      <button id="adminLoginBtn" class="btn" style="width:100%">Entrar</button>
+    </div>
+  </div>
+
+  <div id="ownerOverlay" class="overlay">
+    <div class="panel">
+      <h3>Login Dueño</h3>
+      <input id="ownerEmail" class="input" type="email" placeholder="Correo" value="owner@wordlives.panel" />
+      <input id="ownerPass" class="input" type="password" placeholder="Contraseña" value="OwnerWL2025!" />
+      <button id="ownerLoginBtn" class="btn" style="width:100%">Entrar</button>
+    </div>
+  </div>
+
+  <script src="firebase.js"></script>
+  <script>
+    const toastEl = document.getElementById('toast');
+    function showToast(msg){ toastEl.textContent = msg; toastEl.classList.add('show'); setTimeout(()=>toastEl.classList.remove('show'),2200); }
+
+    document.getElementById('openAdmin').addEventListener('click',()=>document.getElementById('adminOverlay').style.display='flex');
+    document.getElementById('openOwner').addEventListener('click',()=>document.getElementById('ownerOverlay').style.display='flex');
+
+    document.getElementById('adminLoginBtn').addEventListener('click',async()=>{
+      const email=document.getElementById('adminEmail').value,pass=document.getElementById('adminPass').value;
+      try{await firebase.auth().signInWithEmailAndPassword(email,pass);window.location='panel_admin.html';}
+      catch(e){showToast('Error al iniciar sesión admin');}
+    });
+    document.getElementById('ownerLoginBtn').addEventListener('click',async()=>{
+      const email=document.getElementById('ownerEmail').value,pass=document.getElementById('ownerPass').value;
+      try{await firebase.auth().signInWithEmailAndPassword(email,pass);window.location='panel_dueno.html';}
+      catch(e){showToast('Error al iniciar sesión dueño');}
+    });
+
+    async function loadMods(){
+      const snap=await firebase.firestore().collection('mods').get();
+      const container=document.getElementById('mods');
+      container.innerHTML='';
+      snap.forEach(doc=>{
+        const data=doc.data();
+        const card=document.createElement('div');card.className='mod-card';
+        const title=document.createElement('div');title.className='mod-title';title.textContent=data.title;
+        const desc=document.createElement('div');desc.className='mod-desc';desc.textContent=data.desc;desc.style.display='none';
+        const btn=document.createElement('button');btn.className='view-more';btn.textContent='Ver más';
+        btn.onclick=()=>{desc.style.display=desc.style.display==='none'?'block':'none';btn.textContent=desc.style.display==='none'?'Ver más':'Ver menos';};
+        card.append(title,btn,desc);container.append(card);
+      });
+    }
+    loadMods();
+  </script>
+</body>
+</html>

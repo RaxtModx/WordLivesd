@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Panel Admin — Word Lives</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+</head>
+<body>
+  <div class="top"><h2>Panel Admin</h2></div>
+  <main class="container">
+    <input id="modTitle" class="input" placeholder="Título del mod" />
+    <textarea id="modDesc" class="input" placeholder="Descripción del mod"></textarea>
+    <button id="uploadMod" class="btn">Subir Mod</button>
+    <div id="modList"></div>
+  </main>
+  <script src="firebase.js"></script>
+  <script>
+    const db=firebase.firestore();
+    async function loadMods(){
+      const snap=await db.collection('mods').get();
+      const cont=document.getElementById('modList');cont.innerHTML='';
+      snap.forEach(doc=>{
+        const data=doc.data();const div=document.createElement('div');
+        div.innerHTML=`<b>${data.title}</b> - ${data.desc}
+          <button onclick="deleteMod('${doc.id}')">Eliminar</button>`;
+        cont.append(div);
+      });
+    }
+    async function deleteMod(id){await db.collection('mods').doc(id).delete();loadMods();}
+    document.getElementById('uploadMod').onclick=async()=>{
+      const title=document.getElementById('modTitle').value;
+      const desc=document.getElementById('modDesc').value;
+      await db.collection('mods').add({title,desc,date:firebase.firestore.Timestamp.now()});
+      loadMods();
+    };
+    loadMods();
+  </script>
+</body>
+</html>
